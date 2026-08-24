@@ -38,12 +38,32 @@ public class SignupPage {
 
     // ==================== PAGE ACTIONS ====================
 
-   
+	public WebDriver getDriver() {
+		return driver;
+	}
 
-    public void signup(String username, String email, String password) {
-        enterUsername(username);
-        enterEmail(email);
-        enterPassword(password);
-        clickSignupButton();
-    }
+	public WebElement getProfileIconField() {
+		return profileIconField;
+	}
+
+	public WebElement getMobileNumberField() {
+		return mobileNumberField;
+	}
+
+	public WebElement getGetOTPField() {
+		return getOTPField;
+	}
+
+	public WebElement getEnterOTPField() {
+		return enterOTPField;
+	}
+
+    public void signup(String mobile, String otp) {
+        profileIconField.click();
+		mobileNumberField.sendKeys(mobile);
+		getOTPField.click();
+		enterOTPField.sendKeys(otp);
+	}
+
+
 }
