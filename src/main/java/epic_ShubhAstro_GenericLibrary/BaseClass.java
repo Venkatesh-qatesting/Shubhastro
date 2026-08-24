@@ -7,8 +7,11 @@ import java.util.Properties;
 
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.chrome.ChromeOptions;
 import org.openqa.selenium.edge.EdgeDriver;
+import org.openqa.selenium.edge.EdgeOptions;
 import org.openqa.selenium.firefox.FirefoxDriver;
+import org.openqa.selenium.firefox.FirefoxOptions;
 import org.testng.annotations.AfterClass;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.AfterSuite;
@@ -50,13 +53,16 @@ public class BaseClass {
     }
 
     @BeforeMethod
-    public void beforeMethod() {
+    public void beforeMethod() throws InterruptedException {
         String browser = prop.getProperty("browser", "chrome");
         String url = prop.getProperty("url");
 
         launchBrowser(browser);
         navigateTo(url);
         System.out.println("Browser launched and navigated to: " + url);
+
+        // Wait for page to fully load and overlays to disappear
+        Thread.sleep(5000);
     }
 
     @AfterMethod
@@ -81,6 +87,7 @@ public class BaseClass {
 
     /**
      * Launches the browser based on the browser name parameter.
+     * Disables browser notifications and popups.
      * @param browserName - chrome, firefox, or edge
      */
     public void launchBrowser(String browserName) {
@@ -91,20 +98,33 @@ public class BaseClass {
         switch (browserName.toLowerCase()) {
             case "chrome":
                 WebDriverManager.chromedriver().setup();
-                driver = new ChromeDriver();
+                ChromeOptions chromeOptions = new ChromeOptions();
+                chromeOptions.addArguments("--disable-notifications");
+                chromeOptions.addArguments("--disable-popup-blocking");
+                chromeOptions.addArguments("--disable-infobars");
+                chromeOptions.addArguments("--start-maximized");
+                driver = new ChromeDriver(chromeOptions);
                 break;
             case "firefox":
                 WebDriverManager.firefoxdriver().setup();
-                driver = new FirefoxDriver();
+                FirefoxOptions firefoxOptions = new FirefoxOptions();
+                firefoxOptions.addPreference("dom.webnotifications.enabled", false);
+                driver = new FirefoxDriver(firefoxOptions);
                 break;
             case "edge":
                 WebDriverManager.edgedriver().setup();
-                driver = new EdgeDriver();
+                EdgeOptions edgeOptions = new EdgeOptions();
+                edgeOptions.addArguments("--disable-notifications");
+                edgeOptions.addArguments("--disable-popup-blocking");
+                driver = new EdgeDriver(edgeOptions);
                 break;
             default:
                 System.out.println("Invalid browser name. Launching Chrome by default.");
                 WebDriverManager.chromedriver().setup();
-                driver = new ChromeDriver();
+                ChromeOptions defaultOptions = new ChromeOptions();
+                defaultOptions.addArguments("--disable-notifications");
+                defaultOptions.addArguments("--disable-popup-blocking");
+                driver = new ChromeDriver(defaultOptions);
                 break;
         }
 
