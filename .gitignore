@@ -1,0 +1,17 @@
+# Build output
+target/
+
+# IDE files
+.settings/
+.classpath
+.project
+*.iml
+.idea/
+
+# Temp files
+cp.txt
+*.log
+
+# Screenshots (keep folder but ignore files)
+Screenshots/*
+!Screenshots/.gitkeep
