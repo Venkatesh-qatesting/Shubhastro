@@ -1,6 +1,9 @@
 package epic_ShubhAstro_GenericLibrary;
 
+import java.io.FileInputStream;
+import java.io.IOException;
 import java.time.Duration;
+import java.util.Properties;
 
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
@@ -14,7 +17,6 @@ import org.testng.annotations.BeforeClass;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.BeforeSuite;
 import org.testng.annotations.BeforeTest;
-import org.testng.annotations.Parameters;
 
 import io.github.bonigarcia.wdm.WebDriverManager;
 
@@ -25,6 +27,7 @@ import io.github.bonigarcia.wdm.WebDriverManager;
 public class BaseClass {
 
     protected WebDriver driver;
+    protected Properties prop;
 
     @BeforeSuite
     public void beforeSuite() {
@@ -37,19 +40,28 @@ public class BaseClass {
     }
 
     @BeforeClass
-    public void beforeClass() {
-        System.out.println("---------- Before Class ----------");
+    public void beforeClass() throws IOException {
+        // Load properties file
+        prop = new Properties();
+        FileInputStream fis = new FileInputStream(IPathConstants.PROPERTIES_FILE_PATH);
+        prop.load(fis);
+        fis.close();
+        System.out.println("---------- Properties Loaded ----------");
     }
 
-    @Parameters({"browser"})
     @BeforeMethod
-    public void beforeMethod(String browser) {
+    public void beforeMethod() {
+        String browser = prop.getProperty("browser", "chrome");
+        String url = prop.getProperty("url");
+
         launchBrowser(browser);
+        navigateTo(url);
+        System.out.println("Browser launched and navigated to: " + url);
     }
 
     @AfterMethod
     public void afterMethod() {
-        closeBrowser();
+        quitBrowser();
     }
 
     @AfterClass
@@ -98,8 +110,8 @@ public class BaseClass {
 
         driver.manage().window().maximize();
         driver.manage().deleteAllCookies();
-        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
-        driver.manage().timeouts().pageLoadTimeout(Duration.ofSeconds(30));
+        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(IPathConstants.IMPLICIT_WAIT));
+        driver.manage().timeouts().pageLoadTimeout(Duration.ofSeconds(IPathConstants.PAGE_LOAD_TIMEOUT));
     }
 
     /**
@@ -125,6 +137,7 @@ public class BaseClass {
     public void quitBrowser() {
         if (driver != null) {
             driver.quit();
+            driver = null;
         }
     }
 }

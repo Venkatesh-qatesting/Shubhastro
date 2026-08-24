@@ -7,7 +7,6 @@
   </listeners>
 
   <test name="Signup Tests">
-    <parameter name="browser" value="chrome"/>
     <classes>
       <class name="epic_ShubhAstro_Signup.SignupTest"/>
     </classes>
