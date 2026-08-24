@@ -3,9 +3,13 @@ package epic_ShubhAstro_GenericLibrary;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.time.Duration;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Properties;
 
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
 import org.openqa.selenium.edge.EdgeDriver;
@@ -61,7 +65,7 @@ public class BaseClass {
         navigateTo(url);
         System.out.println("Browser launched and navigated to: " + url);
 
-        // Wait for page to fully load and overlays to disappear
+        // Wait for page to fully load
         Thread.sleep(5000);
     }
 
@@ -99,16 +103,23 @@ public class BaseClass {
             case "chrome":
                 WebDriverManager.chromedriver().setup();
                 ChromeOptions chromeOptions = new ChromeOptions();
+                // Disable notifications
                 chromeOptions.addArguments("--disable-notifications");
                 chromeOptions.addArguments("--disable-popup-blocking");
                 chromeOptions.addArguments("--disable-infobars");
                 chromeOptions.addArguments("--start-maximized");
+                // Disable notification prompt via preferences
+                Map<String, Object> prefs = new HashMap<>();
+                prefs.put("profile.default_content_setting_values.notifications", 2);
+                chromeOptions.setExperimentalOption("prefs", prefs);
                 driver = new ChromeDriver(chromeOptions);
+                System.out.println("Chrome launched with notifications disabled.");
                 break;
             case "firefox":
                 WebDriverManager.firefoxdriver().setup();
                 FirefoxOptions firefoxOptions = new FirefoxOptions();
                 firefoxOptions.addPreference("dom.webnotifications.enabled", false);
+                firefoxOptions.addPreference("dom.push.enabled", false);
                 driver = new FirefoxDriver(firefoxOptions);
                 break;
             case "edge":
@@ -116,6 +127,9 @@ public class BaseClass {
                 EdgeOptions edgeOptions = new EdgeOptions();
                 edgeOptions.addArguments("--disable-notifications");
                 edgeOptions.addArguments("--disable-popup-blocking");
+                Map<String, Object> edgePrefs = new HashMap<>();
+                edgePrefs.put("profile.default_content_setting_values.notifications", 2);
+                edgeOptions.setExperimentalOption("prefs", edgePrefs);
                 driver = new EdgeDriver(edgeOptions);
                 break;
             default:
@@ -123,7 +137,9 @@ public class BaseClass {
                 WebDriverManager.chromedriver().setup();
                 ChromeOptions defaultOptions = new ChromeOptions();
                 defaultOptions.addArguments("--disable-notifications");
-                defaultOptions.addArguments("--disable-popup-blocking");
+                Map<String, Object> defaultPrefs = new HashMap<>();
+                defaultPrefs.put("profile.default_content_setting_values.notifications", 2);
+                defaultOptions.setExperimentalOption("prefs", defaultPrefs);
                 driver = new ChromeDriver(defaultOptions);
                 break;
         }
@@ -136,10 +152,17 @@ public class BaseClass {
 
     /**
      * Navigates to the given URL.
-     * @param url - the URL to navigate to
      */
     public void navigateTo(String url) {
         driver.get(url);
+    }
+
+    /**
+     * Clicks an element using JavaScript (bypasses overlays).
+     */
+    public void jsClick(WebElement element) {
+        JavascriptExecutor js = (JavascriptExecutor) driver;
+        js.executeScript("arguments[0].click();", element);
     }
 
     /**

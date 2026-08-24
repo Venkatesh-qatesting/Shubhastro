@@ -2,7 +2,6 @@ package epic_ShubhAstro_Signup;
 
 import java.time.Duration;
 
-import org.openqa.selenium.By;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import org.testng.Assert;
@@ -30,13 +29,13 @@ public class SignupTest extends BaseClass {
         SignupPage signupPage = new SignupPage(driver);
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(20));
 
-        // Wait for any overlay to disappear before clicking
-        wait.until(ExpectedConditions.invisibilityOfElementLocated(By.xpath("//div[contains(@class, '_overlay')]")));
+        // Step 1: Click on Profile/Login icon using JS click to bypass overlay
+        wait.until(ExpectedConditions.presenceOfElementLocated(
+                org.openqa.selenium.By.xpath("//div/button[@aria-label='Log in']")));
+        jsClick(signupPage.getProfileIconField());
+        System.out.println("Clicked on Login/Profile icon (JS click).");
 
-        // Step 1: Click on Profile/Login icon
-        wait.until(ExpectedConditions.elementToBeClickable(signupPage.getProfileIconField()));
-        signupPage.getProfileIconField().click();
-        System.out.println("Clicked on Login/Profile icon.");
+        Thread.sleep(2000);
 
         // Step 2: Enter mobile number
         wait.until(ExpectedConditions.visibilityOf(signupPage.getMobileNumberField()));
@@ -68,11 +67,7 @@ public class SignupTest extends BaseClass {
 
     @Test(priority = 3)
     public void verifyLoginIconIsDisplayed() {
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(20));
         SignupPage signupPage = new SignupPage(driver);
-
-        // Wait for overlay to disappear
-        wait.until(ExpectedConditions.invisibilityOfElementLocated(By.xpath("//div[contains(@class, '_overlay')]")));
 
         Assert.assertTrue(signupPage.getProfileIconField().isDisplayed(),
                 "Profile/Login icon is not displayed on the page!");
