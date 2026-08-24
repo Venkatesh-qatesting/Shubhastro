@@ -36,6 +36,9 @@ public class SignupPage {
     @FindBy(xpath = "//input[contains(@class, '_otpHiddenInput')]")
     private WebElement enterOTPField;
 
+    @FindBy(xpath = "//button[@aria-label='Close']")
+    private WebElement closeGenerateKundliPopup;
+
     // ==================== PAGE ACTIONS ====================
 
 	public WebDriver getDriver() {
@@ -56,6 +59,10 @@ public class SignupPage {
 
 	public WebElement getEnterOTPField() {
 		return enterOTPField;
+	}
+
+	public WebElement getCloseGenerateKundliPopup() {
+		return closeGenerateKundliPopup;
 	}
 
     public void signup(String mobile, String otp) {

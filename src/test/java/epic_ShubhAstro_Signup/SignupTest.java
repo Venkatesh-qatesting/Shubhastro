@@ -45,7 +45,13 @@ public class SignupTest extends BaseClass {
         System.out.println("Entered OTP.");
 
         Thread.sleep(2000);
-        System.out.println("Signup flow completed.");
+
+        // Step 5: Close Generate Kundli popup and start Create Profile
+        signupPage.getCloseGenerateKundliPopup().click();
+        System.out.println("Closed Generate Kundli popup. Create Profile process started.");
+
+        Thread.sleep(2000);
+        System.out.println("Signup flow completed - Create Profile page should be visible.");
     }
 
     @Test(priority = 3)
